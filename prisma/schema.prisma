@@ -12,25 +12,26 @@ model User {
   email     String    @unique
   password  String
   name      String
-  bio       String?   // ประวัติย่อของผู้เขียน ใส่หรือไม่ใส่ก็ได้
+  bio       String?
   createdAt DateTime  @default(now())
-  posts     Post[]    // User คนหนึ่งมีได้หลาย Post
-  comments  Comment[] // User คนหนึ่งมีได้หลาย Comment
+  posts     Post[]
+  comments  Comment[]
+  tasks     Task[]
 }
 
 model Post {
-  id          Int       @id @default(autoincrement())
-  title       String
-  content     String    // เนื้อหาบทความ
-  excerpt     String?   // ย่อหน้าแรกสำหรับแสดงในหน้า list
-  coverImage  String?   // URL ของรูปปก
-  published   Boolean   @default(false) // true = เผยแพร่แล้ว, false = draft
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  author      User      @relation(fields: [authorId], references: [id])
-  authorId    Int
-  comments    Comment[]
-  tags        Tag[]     @relation("PostTags") // Post มีได้หลาย Tag
+  id         Int       @id @default(autoincrement())
+  title      String
+  content    String
+  excerpt    String?
+  coverImage String?
+  published  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  author     User      @relation(fields: [authorId], references: [id])
+  authorId   Int
+  comments   Comment[]
+  tags       Tag[]     @relation("PostTags")
 }
 
 model Comment {
@@ -46,5 +47,17 @@ model Comment {
 model Tag {
   id    Int    @id @default(autoincrement())
   name  String @unique
-  posts Post[] @relation("PostTags") // Tag หนึ่งอยู่ได้หลาย Post
+  posts Post[] @relation("PostTags")
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  priority    String   @default("medium")
+  status      String   @default("todo")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
 }
